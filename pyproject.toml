@@ -4,10 +4,10 @@ version = "0.1.0"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "fastmcp",
-    "httpx",
-    "python-dotenv",
-    "uvicorn",
+    "fastmcp>=4.2.6",
+    "httpx>=0.29.0",
+    "python-dotenv>=1.2.4",
+    "uvicorn>=0.54.0",
 ]
 
 [tool.uv]

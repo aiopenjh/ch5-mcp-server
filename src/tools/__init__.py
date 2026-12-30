@@ -1,13 +1,10 @@
-"""공용 MCP 도구 등록."""
-
 from fastmcp import FastMCP
-
-from .budget import evaluate_budget
-from .slack import send_slack_approval
-from .weather import get_weather
-
+from tools.budget import register_budget_tools
+from tools.slack import register_slack_tools
+from tools.weather import register_weather_tools
 
 def register_all_tools(mcp: FastMCP) -> None:
-    mcp.tool(evaluate_budget)
-    mcp.tool(get_weather)
-    mcp.tool(send_slack_approval)
+    """모든 도메인 도구를 FastMCP 인스턴스에 일괄 바인딩합니다."""
+    register_budget_tools(mcp)
+    register_weather_tools(mcp)
+    register_slack_tools(mcp)

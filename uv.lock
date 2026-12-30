@@ -601,10 +601,10 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "fastmcp" },
-    { name = "httpx" },
-    { name = "python-dotenv" },
-    { name = "uvicorn" },
+    { name = "fastmcp", specifier = ">=4.2.6" },
+    { name = "httpx", specifier = ">=0.29.0" },
+    { name = "python-dotenv", specifier = ">=1.2.4" },
+    { name = "uvicorn", specifier = ">=0.54.0" },
 ]
 
 [[package]]

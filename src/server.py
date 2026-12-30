@@ -1,24 +1,19 @@
-"""공용 MCP 서버의 SSE 진입점."""
-
 import os
-from pathlib import Path
-
 from dotenv import load_dotenv
 from fastmcp import FastMCP
+from tools import register_all_tools
 
-from .tools import register_all_tools
+load_dotenv()
 
+# FastMCP 인스턴스 생성
+mcp = FastMCP("CommonMCPServer")
 
-def main() -> None:
-    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
-    mcp = FastMCP("CommonMCPServer")
-    register_all_tools(mcp)
-    mcp.run(
-        transport="sse",
-        host=os.getenv("MCP_HOST", "127.0.0.1"),
-        port=int(os.getenv("MCP_PORT", "8001")),
-    )
-
+# 모듈화된 도메인 도구 등록
+register_all_tools(mcp)
 
 if __name__ == "__main__":
-    main()
+    port = int(os.getenv("MCP_PORT", 8001))
+    host = os.getenv("MCP_HOST", "0.0.0.0")
+
+    # Streamable HTTP (SSE) 모드로 구동
+    mcp.run(transport="sse", host=host, port=port)
