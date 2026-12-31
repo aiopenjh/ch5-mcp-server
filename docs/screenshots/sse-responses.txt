@@ -1,0 +1,199 @@
+# GET /sse 연결로 받은 이벤트입니다. 세션 ID는 가리고 JSON은 읽기 쉽게 줄을 나눴습니다.
+
+event: endpoint
+data: /messages/?session_id=***
+
+event: message
+data: {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "protocolVersion": "2024-11-05",
+    "capabilities": {
+      "logging": {},
+      "prompts": {
+        "listChanged": true
+      },
+      "resources": {
+        "subscribe": false,
+        "listChanged": true
+      },
+      "tools": {
+        "listChanged": true
+      },
+      "extensions": {
+        "io.modelcontextprotocol/ui": {}
+      }
+    },
+    "serverInfo": {
+      "name": "CommonMCPServer",
+      "version": "4.2.12"
+    }
+  }
+}
+
+event: message
+data: {
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "tools": [
+      {
+        "_meta": {
+          "fastmcp": {
+            "tags": []
+          }
+        },
+        "description": "항목별 비용 목록을 정산하여 총 지출, 잔여 예산 및 초과 여부를 계산합니다.",
+        "inputSchema": {
+          "properties": {
+            "expenses": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "limit": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "expenses",
+            "limit"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "name": "evaluate_budget",
+        "outputSchema": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "title": "Evaluate Budget"
+      },
+      {
+        "_meta": {
+          "fastmcp": {
+            "tags": []
+          }
+        },
+        "description": "도시명을 받아 오늘 하루의 최대 강수 확률(%)과 우천 여부를 반환합니다.",
+        "inputSchema": {
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "city"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "name": "get_weather",
+        "outputSchema": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "title": "Get Weather"
+      },
+      {
+        "_meta": {
+          "fastmcp": {
+            "tags": []
+          }
+        },
+        "description": "인간 승인(HITL)이 필요한 워크플로우를 위해 Slack으로 인터랙티브 Block Kit 카드를 발송합니다.",
+        "inputSchema": {
+          "properties": {
+            "task_title": {
+              "type": "string"
+            },
+            "thread_id": {
+              "type": "string"
+            },
+            "metadata_fields": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "summary_text": {
+              "type": "string"
+            },
+            "webhook_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "task_title",
+            "thread_id",
+            "metadata_fields",
+            "summary_text"
+          ],
+          "type": "object",
+          "additionalProperties": false
+        },
+        "name": "send_slack_approval",
+        "outputSchema": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "title": "Send Slack Approval"
+      }
+    ]
+  }
+}
+
+event: message
+data: {
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "content": [
+      {
+        "text": "{\"total_cost\":180000,\"max_budget\":150000.0,\"remaining_budget\":-30000.0,\"is_exceeded\":true,\"item_count\":2}",
+        "type": "text"
+      }
+    ],
+    "isError": false,
+    "structuredContent": {
+      "total_cost": 180000,
+      "max_budget": 150000.0,
+      "remaining_budget": -30000.0,
+      "is_exceeded": true,
+      "item_count": 2
+    }
+  }
+}
+
+event: message
+data: {
+  "jsonrpc": "2.0",
+  "id": 4,
+  "result": {
+    "content": [
+      {
+        "text": "{\"city\":\"강릉시\",\"condition\":\"RAIN\",\"rain_probability\":78.0,\"is_rainy\":true}",
+        "type": "text"
+      }
+    ],
+    "isError": false,
+    "structuredContent": {
+      "city": "강릉시",
+      "condition": "RAIN",
+      "rain_probability": 78.0,
+      "is_rainy": true
+    }
+  }
+}
+

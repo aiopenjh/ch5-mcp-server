@@ -1,0 +1,170 @@
+{
+  "info": {
+    "name": "CH5 공용 MCP 서버 4단계 검증",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET /sse",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "text/event-stream"
+          }
+        ],
+        "url": "{{base_url}}/sse",
+        "description": "연결을 끊지 말고 이 탭을 열어 두세요. endpoint 이벤트의 session_id 값을 컬렉션 변수 session_id에 넣습니다. 이후 모든 응답이 이 탭에 도착합니다."
+      }
+    },
+    {
+      "name": "2-1. initialize",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"initialize\",\n  \"params\": {\n    \"protocolVersion\": \"2024-11-05\",\n    \"capabilities\": {},\n    \"clientInfo\": {\n      \"name\": \"PostmanClient\",\n      \"version\": \"1.0.0\"\n    }\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/messages/?session_id={{session_id}}",
+        "description": "서버와 프로토콜 버전을 맞춥니다. 응답은 1번 탭에 id 1로 도착합니다."
+      }
+    },
+    {
+      "name": "2-2. notifications/initialized",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"notifications/initialized\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/messages/?session_id={{session_id}}",
+        "description": "초기화가 끝났다고 알립니다. 알림이라 1번 탭에 응답이 오지 않습니다."
+      }
+    },
+    {
+      "name": "3. tools/list",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2,\n  \"method\": \"tools/list\",\n  \"params\": {}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/messages/?session_id={{session_id}}",
+        "description": "도구 3개의 이름과 입력 형식을 확인합니다. 응답은 id 2입니다."
+      }
+    },
+    {
+      "name": "4-1. tools/call 예산 정산",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 3,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"evaluate_budget\",\n    \"arguments\": {\n      \"expenses\": [\n        {\n          \"name\": \"호텔\",\n          \"cost\": 120000\n        },\n        {\n          \"name\": \"식비\",\n          \"cost\": 60000\n        }\n      ],\n      \"limit\": 150000\n    }\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/messages/?session_id={{session_id}}",
+        "description": "18만 원을 15만 원 한도로 정산해 초과 여부를 확인합니다. 응답은 id 3입니다."
+      }
+    },
+    {
+      "name": "4-2. tools/call 날씨 조회",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 4,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"get_weather\",\n    \"arguments\": {\n      \"city\": \"Gangneung\"\n    }\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/messages/?session_id={{session_id}}",
+        "description": "강릉의 오늘 최대 강수 확률을 조회합니다. 응답은 id 4입니다."
+      }
+    },
+    {
+      "name": "4-3. tools/call Slack 카드 발송",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 5,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"send_slack_approval\",\n    \"arguments\": {\n      \"task_title\": \"Postman HITL 연동 테스트\",\n      \"thread_id\": \"test_session_postman_001\",\n      \"metadata_fields\": {\n        \"목적지\": \"강릉\",\n        \"예산 한도\": \"250,000원\"\n      },\n      \"summary_text\": \"Postman에서 직접 호출한 슬랙 승인 요청 테스트 카드입니다.\"\n    }\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/messages/?session_id={{session_id}}",
+        "description": "누를 때마다 설정된 Slack 채널에 실제 카드가 한 장 발송됩니다. 응답은 id 5입니다."
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8001"
+    },
+    {
+      "key": "session_id",
+      "value": ""
+    }
+  ]
+}

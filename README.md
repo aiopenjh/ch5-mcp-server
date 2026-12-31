@@ -25,11 +25,37 @@ uv run src/server.py
 
 서버를 시작하면 도구가 등록됩니다. 날씨를 호출하면 Open-Meteo에 요청이 전송되며, Slack 도구를 호출하면 설정된 채널에 실제 카드가 발송됩니다.
 
+## 통신 확인 결과
+
+2026-12-31에 서버를 켜고 curl로 4단계를 확인한 결과입니다. 요청은 `POST`로 보내고, 응답은 1단계에서 열어 둔 `GET /sse` 연결로 돌아옵니다. 그래서 `POST`의 응답은 `202 Accepted`뿐입니다.
+
+| 단계 | 요청 | SSE로 받은 응답 |
+|---|---|---|
+| 1 | `GET /sse` | `event: endpoint`와 세션 전용 주소 `/messages/?session_id=***` |
+| 2 | `initialize` | 프로토콜 `2024-11-05`, 서버 `CommonMCPServer` |
+| 2 | `notifications/initialized` | 알림이라 응답 없음 |
+| 3 | `tools/list` | `evaluate_budget`, `get_weather`, `send_slack_approval` |
+| 4 | `tools/call` 예산 정산 | `{"total_cost": 180000, "max_budget": 150000.0, "remaining_budget": -30000.0, "is_exceeded": true, "item_count": 2}` |
+| 4 | `tools/call` 날씨 조회 | `{"city": "강릉시", "condition": "RAIN", "rain_probability": 78.0, "is_rainy": true}` |
+
+전체 응답은 [sse-responses.txt](docs/screenshots/sse-responses.txt)에 있습니다. Slack 카드 발송은 실제 카드가 나가므로 아래 Postman 순서에서 확인합니다.
+
+### Postman으로 확인하기
+
+[요청 파일](docs/postman/ch5-mcp-server.postman_collection.json)을 Postman에서 가져오면 아래 순서의 요청이 만들어져 있습니다.
+
+1. `1. GET /sse`를 보내고 탭을 열어 둡니다. 연결을 끊으면 세션이 사라져 이후 요청이 404가 됩니다.
+2. 받은 `session_id` 값을 컬렉션 변수 `session_id`에 넣습니다.
+3. `2-1`부터 `4-3`까지 차례로 보내고, 응답은 1번 탭에서 확인합니다. `4-3`은 보낼 때마다 Slack 카드가 한 장 발송됩니다.
+
 ## 제출 전 증빙
 
 실행 후 Webhook URL, 세션 ID 등 민감 정보를 가린 캡처를 `docs/screenshots/`에 저장하고 해당 항목 아래에 첨부합니다.
 
-- [ ] 서버 기동 로그
+- [x] 서버 기동 로그 ([텍스트](docs/screenshots/server-log.txt))
+
+  ![서버 기동과 4단계 요청 로그](docs/screenshots/server-log.png)
+
 - [ ] Postman `GET /sse` 세션 연결
 - [ ] `initialize` 요청과 `notifications/initialized` 알림
 - [ ] `tools/list`에서 세 도구 확인

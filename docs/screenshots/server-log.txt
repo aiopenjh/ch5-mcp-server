@@ -1,0 +1,16 @@
+# 실제 실행 로그에서 기동 부분과 4단계 확인 부분만 추렸습니다. 세션 ID는 가렸습니다.
+
+[12/31/26 11:32:13] INFO     Starting MCP server               transport.py:445
+                             'CommonMCPServer' with transport
+                             'sse' on
+                             http://127.0.0.1:8001/sse
+INFO:     Started server process [23932]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+INFO:     127.0.0.1:51572 - "GET /sse HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51573 - "POST /messages/?session_id=*** HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:51574 - "POST /messages/?session_id=*** HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:51575 - "POST /messages/?session_id=*** HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:51576 - "POST /messages/?session_id=*** HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:51577 - "POST /messages/?session_id=*** HTTP/1.1" 202 Accepted
