@@ -16,7 +16,7 @@ def register_weather_tools(mcp: FastMCP) -> None:
                 geo_res.raise_for_status()
                 results = geo_res.json().get("results") or []
                 if not results:
-                    return {"city": city, "condition": "CLEAR", "rain_probability": 0.0, "is_rainy": False}
+                    raise ValueError("도시를 찾을 수 없습니다.")
 
                 loc = results[0]
                 weather_res = await client.get(
@@ -45,7 +45,7 @@ def register_weather_tools(mcp: FastMCP) -> None:
             return {
                 "city": city,
                 "error": f"기상 조회 실패: {str(exc)}",
-                "condition": "CLEAR",
-                "rain_probability": 0.0,
-                "is_rainy": False,
+                "condition": "UNKNOWN",
+                "rain_probability": None,
+                "is_rainy": None,
             }
