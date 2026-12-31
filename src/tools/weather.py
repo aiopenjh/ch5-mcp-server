@@ -43,6 +43,7 @@ def register_weather_tools(mcp: FastMCP) -> None:
                 }
         except Exception as exc:
             return {
+                "city": city,
                 "error": f"기상 조회 실패: {str(exc)}",
                 "condition": "CLEAR",
                 "rain_probability": 0.0,
