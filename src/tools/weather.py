@@ -6,7 +6,7 @@ def register_weather_tools(mcp: FastMCP) -> None:
 
     @mcp.tool()
     async def get_weather(city: str) -> dict:
-        """도시명을 받아 실시간 기상 데이터를 조회하고 강수 확률(%) 및 우천 여부를 반환합니다."""
+        """도시명을 받아 오늘 하루의 최대 강수 확률(%)과 우천 여부를 반환합니다."""
         try:
             async with httpx.AsyncClient(timeout=5.0) as client:
                 geo_res = await client.get(
@@ -24,12 +24,15 @@ def register_weather_tools(mcp: FastMCP) -> None:
                     params={
                         "latitude": loc["latitude"],
                         "longitude": loc["longitude"],
-                        "hourly": "precipitation_probability",
+                        "daily": "precipitation_probability_max",
+                        # 하루의 경계를 GMT가 아닌 여행지 현지 시간으로 잡는다.
+                        "timezone": "auto",
+                        "forecast_days": 1,
                     },
                 )
                 weather_res.raise_for_status()
-                hourly = weather_res.json().get("hourly", {})
-                rain_prob = float(hourly.get("precipitation_probability", [0])[0])
+                daily = weather_res.json()["daily"]
+                rain_prob = float(daily["precipitation_probability_max"][0])
 
                 condition = "RAIN" if rain_prob >= 60.0 else "CLEAR"
                 return {
